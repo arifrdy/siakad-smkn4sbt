@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Verifikasi Dokumen · SIAKAD SMKN 4 SBT</title>
+  <link rel="icon" href="img/ikon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0..1,0&display=block">
+  <link rel="stylesheet" href="css/style.css">
+  <style>.hasil { margin-top: 22px; border-radius: 18px; padding: 20px; } .valid { background: #DDF7EA; color: #14532D; } .tidak { background: var(--pink-muda); color: #8A1631; } .hasil table td { padding: 4px 0; vertical-align: top; } .hasil table td:first-child { width: 120px; opacity: .8; }</style>
+</head>
+<body>
+  <div class="login-wrap"><main class="login">
+    <div class="logo-bulat"><span class="ms" style="font-size:40px">verified</span></div>
+    <h1>Verifikasi Dokumen</h1><p class="sub">Periksa keaslian rapor, leger, dan dokumen resmi SMKN 4 Seram Bagian Timur</p>
+    <form id="f" class="field"><label for="k">Kode verifikasi (tertera di bawah QR)</label><input class="inp" id="k" placeholder="ABCD1234EFGH-0A1B2C3D4E" autocomplete="off" required><button class="btn btn-utama btn-lebar" style="margin-top:12px">Periksa</button></form>
+    <div id="out"></div>
+  </main></div>
+  <script src="js/config.js"></script>
+  <script>
+    const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    async function cek(kode) {
+      const out = document.getElementById('out'); out.innerHTML = '<p class="muted c">Memeriksa…</p>';
+      try {
+        const u = window.APP_CONFIG.GAS_URL + '?action=verifikasi&kode=' + encodeURIComponent(kode.trim());
+        const j = await (await fetch(u)).json(), d = j.data || {};
+        out.innerHTML = d.valid ? '<div class="hasil valid"><b style="font-size:18px">✔ Dokumen ASLI & terdaftar</b><table style="margin-top:10px"><tr><td>Sekolah</td><td>' + esc(d.sekolah) + '</td></tr><tr><td>Dokumen</td><td>' + esc(d.judul) + '</td></tr><tr><td>Jenis</td><td>' + esc(d.jenis) + '</td></tr><tr><td>Diterbitkan</td><td>' + esc(String(d.diterbitkan).replace('T', ' ')) + ' WIT oleh ' + esc(d.oleh) + '</td></tr>' + (d.hash ? '<tr><td>Hash PDF</td><td style="font-family:monospace">' + esc(d.hash) + '…</td></tr>' : '') + '</table></div>'
+          : '<div class="hasil tidak"><b style="font-size:18px">✖ Tidak valid</b><p style="margin:6px 0 0">' + esc(d.pesan || j.message || 'Dokumen tidak ditemukan.') + '</p></div>';
+      } catch (e) { out.innerHTML = '<div class="hasil tidak">Tidak dapat menghubungi server verifikasi.</div>'; }
+    }
+    document.getElementById('f').onsubmit = (e) => { e.preventDefault(); cek(document.getElementById('k').value); };
+    const k = new URLSearchParams(location.search).get('k'); if (k) { document.getElementById('k').value = k; cek(k); }
+  </script>
+</body>
+</html>

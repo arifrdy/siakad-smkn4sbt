@@ -1,0 +1,2 @@
+/* Satu-satunya isian: URL Aplikasi web Apps Script (berakhiran /exec). Jangan taruh rahasia apa pun di berkas ini. */
+window.APP_CONFIG = { GAS_URL: 'https://script.google.com/macros/s/AKfycbxIh_0I2P2Glcxw6e-qZMUEQgiGJkzEzVrYiJ0bo9PB9BOgYuc8NTA7mOZzoVCWXD8l/exec' };
